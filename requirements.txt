@@ -2,6 +2,8 @@
 numpy>=1.26
 pandas>=2.1
 scikit-learn>=1.4
+scipy>=1.11
+statsmodels>=0.14  # diagnosticos de regresion (Clase 2)
 
 # Visualizacion
 matplotlib>=3.8
