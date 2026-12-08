@@ -117,8 +117,8 @@ Niveles: Bronce = fases 1–3, Plata = fases 4–5, Oro = fase 6.
 ## Estado actual (mantener actualizado)
 
 - [x] Instrucciones del laboratorio recibidas (`Laboratorio_Regresion_OpenCode.pptx`)
-- [ ] Copiar los 5 CSV a `data/raw/`
-- [ ] Fase 1 · Negocio
+- [x] Copiar los 5 CSV a `data/raw/` (descargados de `josefrodrim/Super_ML_course`, sin modificar)
+- [x] Fase 1 · Negocio
 - [ ] Fase 2 · EDA
 - [ ] Fase 3 · Preparación
 - [ ] Fase 4 · Modelado
