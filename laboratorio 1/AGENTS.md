@@ -54,12 +54,14 @@ laboratorio 1/
 │   └── 05_evaluacion.md
 ├── notebooks/
 │   ├── 02_eda.ipynb
+│   ├── 03_preparacion.ipynb
 │   └── 04_modelos.ipynb
 ├── src/
 │   ├── preparar.py
 │   ├── entrenar.py
 │   └── score.py
 ├── tests/
+├── img/                         # diagramas (ER de los CSV)
 ├── prompts.md                   # prompts usados y resultado
 └── README.md
 ```
@@ -119,8 +121,8 @@ Niveles: Bronce = fases 1–3, Plata = fases 4–5, Oro = fase 6.
 - [x] Instrucciones del laboratorio recibidas (`Laboratorio_Regresion_OpenCode.pptx`)
 - [x] Copiar los 5 CSV a `data/raw/` (descargados de `josefrodrim/Super_ML_course`, sin modificar)
 - [x] Fase 1 · Negocio
-- [ ] Fase 2 · EDA
-- [ ] Fase 3 · Preparación
+- [x] Fase 2 · EDA
+- [x] Fase 3 · Preparación
 - [ ] Fase 4 · Modelado
 - [ ] Fase 5 · Evaluación
 - [ ] Fase 6 · Despliegue
