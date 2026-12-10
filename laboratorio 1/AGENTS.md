@@ -47,26 +47,30 @@ laboratorio 1/
 ├── AGENTS.md                    # este archivo
 ├── Laboratorio_Regresion_OpenCode.pptx
 ├── data/
-│   ├── raw/                     # los 5 CSV, nunca se editan (aún no copiados)
-│   └── processed/               # panel.parquet, scoring_2026Q3.csv
+│   ├── raw/                     # los 5 CSV, nunca se editan
+│   └── processed/               # panel.parquet, modelo_final.joblib,
+│                                # scoring_2026Q3.csv, fase4_*.csv, fase5_*.csv
 ├── docs/
 │   ├── 01_negocio.md
 │   └── 05_evaluacion.md
 ├── notebooks/
 │   ├── 02_eda.ipynb
 │   ├── 03_preparacion.ipynb
-│   └── 04_modelos.ipynb
+│   ├── 04_modelos.ipynb
+│   ├── 05_evaluacion.ipynb
+│   └── 06_despliegue.ipynb
 ├── src/
 │   ├── preparar.py
 │   ├── entrenar.py
 │   └── score.py
 ├── tests/
-├── img/                         # diagramas (ER de los CSV)
+│   └── test_score.py
+├── img/                         # diagramas y figuras de evaluación
 ├── prompts.md                   # prompts usados y resultado
 └── README.md
 ```
 
-Datos fuente: repo `Super_ML_course` → carpeta `Clase_11 proyecto_clasificacion/Data` → copiar los 5 CSV a `data/raw/`. **Pendiente: los CSV aún no están en esta carpeta.**
+Datos fuente: repo `Super_ML_course` → carpeta `Clase_11 proyecto_clasificacion/Data` → los 5 CSV están copiados en `data/raw/` sin modificar.
 
 Entorno Python: usar `.venv` del repo padre (`/Users/josefrodriguez/repos/ML_with_IA/.venv`). Dependencias en `requirements.txt` del repo padre (pandas, scikit-learn, matplotlib, etc.).
 
@@ -79,7 +83,7 @@ Entorno Python: usar `.venv` del repo padre (`/Users/josefrodriguez/repos/ML_wit
 | 3. Preparación | `src/preparar.py` → `panel.parquet` | 0 duplicados; lag 1 coincide con el mes anterior; sin columnas prohibidas |
 | 4. Modelado | `src/entrenar.py` + `notebooks/04_modelos.ipynb` | Tabla 3 modelos × 2 ventanas (test y OOT); el mejor le gana al baseline |
 | 5. Evaluación | `docs/05_evaluacion.md` | WAPE por mes y por segmento (Masivo, Preferente, Premium), no un solo número |
-| 6. Despliegue | `src/score.py` + `tests/` + `README.md` | `pytest` pasa; CSV scoring 2026-07 a 09 sin nulos ni negativos |
+| 6. Despliegue | `src/score.py` + `tests/` + `notebooks/06_despliegue.ipynb` | `pytest` pasa; CSV scoring 2026-07 a 09 sin nulos ni negativos |
 
 Niveles: Bronce = fases 1–3, Plata = fases 4–5, Oro = fase 6.
 
@@ -123,6 +127,34 @@ Niveles: Bronce = fases 1–3, Plata = fases 4–5, Oro = fase 6.
 - [x] Fase 1 · Negocio
 - [x] Fase 2 · EDA
 - [x] Fase 3 · Preparación
-- [ ] Fase 4 · Modelado
-- [ ] Fase 5 · Evaluación
-- [ ] Fase 6 · Despliegue
+- [x] Fase 4 · Modelado
+- [x] Fase 5 · Evaluación
+- [x] Fase 6 · Despliegue
+
+### Resultados Fase 4 (2026-12-09)
+
+- Baseline: WAPE test 0.3352 · OOT 0.3332.
+- Ridge (α=3000): WAPE test 0.2870 · OOT **0.2805** · R² test 0.7657.
+- HGB (`absolute_error`, lr 0.05, 31 hojas, l2=1): WAPE test **0.2842** · OOT 0.2814 · R² test 0.7845.
+- Sensibilidad con train hasta 2024-09: Ridge test 0.2901 / OOT 0.2810; HGB test 0.2895 / OOT 0.2856. La mejora vs baseline se mantiene; el ranking HGB/Ridge no es robusto.
+- Entregables: `src/entrenar.py`, `notebooks/04_modelos.ipynb`, `data/processed/fase4_*.csv`.
+
+### Resultados Fase 5 (2026-12-09)
+
+- HGB: WAPE test **0.2842** · OOT 0.2814 · R² ajustado test 0.7841 · sesgo +5.55% / +7.57%.
+- Ridge: WAPE test 0.2870 · OOT **0.2805** · R² ajustado test 0.7653 · sesgo +7.30% / +7.98%.
+- Baseline: WAPE test 0.3352 · OOT 0.3332 · sesgo ≈0 (−0.65% / −0.81%).
+- Mejora en 18/18 meses y 54/54 celdas mes × segmento; Premium es el único segmento donde Ridge gana en OOT (0.2710 vs 0.2826).
+- Sesgo positivo (subestimación) en todos los meses y segmentos, concentrado en clientes grandes: decil 10 sesgo +17.4% y 35.7% del error absoluto. Top 10% captura 33.1% del gasto (lift 3.3×).
+- Entregables: `docs/05_evaluacion.md`, `notebooks/05_evaluacion.ipynb`, `data/processed/fase5_*.csv`, `img/fase5_*.png`.
+- Nivel alcanzado al cerrar Fase 5: **Plata**.
+
+### Resultados Fase 6 (2026-12-09)
+
+- Modelo persistido: `data/processed/modelo_final.joblib` (Ridge + HGB entrenados con 2024, features e hiperparámetros). `score.py` lo carga; no reentrena.
+- Scoring: `data/processed/scoring_2026Q3.csv` con 8 248 filas, 2 893 clientes y 3 periodos (2026-07 a 09). Sin nulos ni negativos; una fila por cliente × periodo.
+- Predicción total: S/ 62 065 611; rango S/ 551.91 – S/ 174 159.77. HGB en 7 483 filas y Ridge en 765 (Premium).
+- Tests: `pytest -q` → **10 passed**. Contrato del CSV, artefacto, features y ausencia de reentrenamiento.
+- Notebook ejecutado: `notebooks/06_despliegue.ipynb` (18 celdas, 8 de código, 2 figuras, 0 errores). Incluye conclusiones de despliegue y generales.
+- Entregables: `src/score.py`, `tests/test_score.py`, `notebooks/06_despliegue.ipynb`, `img/fase6_*.png`, `README.md`, `prompts.md`.
+- Nivel alcanzado: **Oro** (fases 1–6).
