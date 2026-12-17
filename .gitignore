@@ -25,3 +25,6 @@ __pycache__/
 # Secretos
 .env
 .env.*
+
+# CatBoost: logs de entrenamiento que genera automaticamente
+catboost_info/
