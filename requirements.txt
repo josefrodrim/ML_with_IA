@@ -6,6 +6,14 @@ scipy>=1.11
 statsmodels>=0.14  # diagnosticos de regresion (Clase 2)
 joblib>=1.3  # persistencia del modelo de scoring
 
+# Ensambles y boosting (Clase 5)
+xgboost>=3.0
+lightgbm>=4.5
+catboost>=1.2
+
+# Ajuste de hiperparametros
+optuna>=4.0  # busqueda bayesiana (TPE) vs grid / aleatoria (Clase 5)
+
 # Testing
 pytest>=8.0
 
@@ -18,4 +26,3 @@ nbformat>=5.9  # requerido por plotly para renderizar en notebooks
 jupyterlab>=4.1
 ipykernel>=6.29
 ipywidgets>=8.1
-optuna
